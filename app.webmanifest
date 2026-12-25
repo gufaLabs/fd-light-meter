@@ -1,0 +1,28 @@
+{
+ "name": "gufa.Films by gufa.Labs",
+ "short_name": "gufa.Films",
+ "id": "/films.html",
+ "start_url": "/films.html",
+ "scope": "/",
+ "display": "standalone",
+ "background_color": "#e8e4e0",
+ "theme_color": "#e8e4e0",
+ "icons": [
+  {
+   "src": "icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/icon-512-round.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

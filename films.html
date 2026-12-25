@@ -4,7 +4,8 @@
 <meta name="robots" content="noindex,nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>gufa.Films · light meter v15 (sketch)</title>
+<title>gufa.Films · light meter v16, after the first iPhone test (sketch)</title>
+<meta name="theme-color" id="tint" content="#e8e4e0">
 <style>
 @font-face{font-family:"Instrument Serif";src:url("fonts/InstrumentSerif-Regular.ttf")}
 @font-face{font-family:"Lora";src:url("fonts/Lora-Regular.ttf")}
@@ -22,6 +23,10 @@ html,body{height:100%;margin:0;overflow:hidden;background:#e8e4e0}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 a{color:inherit;text-decoration:none}
 :focus-visible{outline:3px solid var(--cut);outline-offset:3px;border-radius:4px}
+/* the outline is only for people using a keyboard, never for a finger */
+:root:not([data-keys]) *:focus{outline:none}
+:root[data-keys] #ring:focus{clip-path:none;outline:3px solid var(--onleather);outline-offset:-8px}
+button,a,#ring{-webkit-tap-highlight-color:transparent}
 .ln{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 
 /* the case: one body of brushed metal, round where the dial sits */
@@ -44,7 +49,7 @@ a{color:inherit;text-decoration:none}
 .craters{opacity:0;transition:opacity .8s;fill:#c3c4c8}
 .night .craters{opacity:1}
 .collar{fill:url(#steel);stroke:#5d6266;stroke-width:1.2}.rib{stroke:#4a4f53;stroke-width:1.6}
-.cart{position:absolute;z-index:3;right:14px;top:22px;width:60px;height:48px}
+.cart{transform-origin:20px 45px;position:absolute;z-index:3;right:14px;top:22px;width:60px;height:48px}
 .cart svg{width:60px;height:48px;display:block;overflow:visible}
 #tongue{transition:width .5s cubic-bezier(.3,1.5,.5,1)}
 .cart output{position:absolute;left:8px;top:15px;width:24px;text-align:center;font:700 16px/24px "Anek Devanagari",sans-serif;color:var(--cartnum,var(--plate))}
@@ -89,7 +94,9 @@ a{color:inherit;text-decoration:none}
 .dial{pointer-events:none;position:absolute;left:50%;top:36px;width:var(--D);height:var(--D);margin-left:calc(var(--D)/-2)}
 .dial::before{content:"";position:absolute;inset:2%;border-radius:50%;background:var(--spun);box-shadow:0 0 0 calc(var(--D)*.018) #a4a9ac,0 5px 14px rgba(30,28,40,.45)}
 .dial svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;display:block}
-#ring{pointer-events:auto;cursor:grab;touch-action:none;border-radius:50%;outline-color:var(--onleather)}
+/* only the round dial catches a finger, never the square around it */
+#ring{pointer-events:auto;position:absolute;inset:0;cursor:grab;touch-action:none;border-radius:50%;clip-path:circle(50%);outline-color:var(--onleather)}
+#ring svg{pointer-events:none}
 #ring:active{cursor:grabbing}
 #turn,#stops{transform-origin:200px 200px}
 #stops{transition:transform .8s cubic-bezier(.3,1.4,.5,1)}
@@ -185,9 +192,21 @@ dialog[open]{animation:pull .45s cubic-bezier(.2,.9,.3,1)}
 .drum h2{position:relative;top:.028em}
 @media (max-width:350px){.drum h2{font-size:29px}#items{padding-left:34px;padding-right:34px}#items li{column-gap:9px;grid-template-columns:84px minmax(0,1fr)}#items b{font-size:20px}.foot{padding-left:16px;padding-right:8px;column-gap:4px}#send{--c:112px}.wheels .d{width:22px}}
 @media (max-height:480px){.drum{height:52px;margin-top:4px}.foot{padding-top:4px;padding-bottom:4px}#send{--c:92px;margin-top:-4px}}
+/* phones: the page is as tall as the screen without Safari's bars, so one small scroll shrinks them. Nothing on the meter changes size. */
+@media (pointer:coarse) and (max-width:599px) and (max-aspect-ratio:5/4){
+  html,body{height:auto;overflow:visible}html{overflow-x:clip}
+  .meter{height:100lvh}.leather>*{--D:min(98cqw,(100cqh - (100lvh - 100svh))*1.26)}
+  html:has(dialog[open]){overflow:hidden}
+}
 .flying{position:fixed;z-index:5;pointer-events:none;width:34px;height:40px;color:var(--cut)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
+<link rel="manifest" href="app.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="gufa.Films">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -232,7 +251,7 @@ dialog[open]{animation:pull .45s cubic-bezier(.2,.9,.3,1)}
       <g class="cap"><defs><linearGradient id="amb" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#a67520"/><stop offset="1" stop-color="#c8922a"/></linearGradient></defs><circle cx="48" cy="52" r="20" fill="#c8922a" stroke="#3b4044" stroke-width="1.5"/><circle cx="48" cy="52" r="14" fill="url(#amb)"/><circle cx="48" cy="52" r="4.500" fill="#2a2218"/><circle cx="48" cy="52" r="7.500" fill="none" stroke="#2a2218" stroke-width="1.200"/></g>
     </svg></button>
     <div class="dial">
-      <svg id="ring" viewBox="0 0 400 400" role="slider" tabindex="0" aria-label="Film dial" aria-valuemin="1" aria-valuemax="10"><g id="turn"></g></svg>
+      <div id="ring" role="slider" tabindex="0" aria-label="Film dial" aria-valuemin="1" aria-valuemax="10"><svg viewBox="0 0 400 400" aria-hidden="true"><g id="turn"></g></svg></div>
       <svg class="over" viewBox="0 0 400 400" aria-hidden="true">
         <circle cx="200" cy="200" r="127" fill="#f4f3ee" stroke="#5d6266" stroke-width="2"/><g id="times"></g>
         <g id="stops"></g>
@@ -366,6 +385,10 @@ function teethPast(d){teethGone+=Math.abs(d);if(teethGone<5)return;teethGone%=5;
 const calm=matchMedia("(prefers-reduced-motion: reduce)");
 let at=-1,rot=0,shot=0,wander;
 const turn=$("turn"),ring=$("ring");
+/* the browser's bars take the color of the page: iPhone 15 to 18 reads the tint, 26 reads the background */
+const tint=c=>{$("tint").content=c;document.documentElement.style.background=document.body.style.background=c};
+addEventListener("keydown",()=>document.documentElement.dataset.keys="",true);
+addEventListener("pointerdown",()=>delete document.documentElement.dataset.keys,true);
 const setRot=(v,soft)=>{rot=v;turn.style.transition=soft?"transform .4s cubic-bezier(.25,1.35,.5,1)":"none";turn.style.transform=`rotate(${v}deg)`};
 const indexAt=v=>((Math.round(-v/STEP)%N)+N)%N;
 /* line an f-stop up with a shutter time on the inner rings */
@@ -398,7 +421,7 @@ function choose(i){
   if(i===at)return;if(at>=0)play("clunk",clunkIn);const dir=at<0?1:((i-at+N)%N<=N/2?1:-1);at=i;shot=0;const f=films[i];
   $("name").textContent=f.name;$("line").textContent=f.line;$("price").textContent=money(f.price);
   $("add").setAttribute("aria-label",`Add ${f.name} to cart`);
-  $("meter").classList.toggle("night",!!f.night);$("sheet").classList.toggle("night",!!f.night);
+  $("meter").classList.toggle("night",!!f.night);$("sheet").classList.toggle("night",!!f.night);tint(f.night?"#2e2036":"#e8e4e0");
   $("meter").style.setProperty("--light",f.iso?Math.max(.1,.75-Math.log2(f.iso/50)*.11):.4);
   ring.setAttribute("aria-valuenow",i+1);ring.setAttribute("aria-valuetext",f.name);
   clearInterval(wander);
@@ -449,13 +472,16 @@ function refresh(){
 /* keep the holes running the whole length of the film */
 const film=()=>{$("items").style.setProperty("--film","0px");$("items").style.setProperty("--film",$("items").scrollHeight+"px")};
 const put=(i,d)=>{const q=(cart.get(i)||0)+d;q>0?cart.set(i,q):cart.delete(i);refresh()};
+/* the little roll jumps happily when a film lands in it. Small enough to keep with Reduce Motion on. */
+const hop=()=>{const y=calm.matches?-8:-12;$("cart").getAnimations().forEach(a=>a.cancel());
+  $("cart").animate([{translate:"0 0",scale:"1 1"},{translate:"0 2px",scale:"1.1 .88",offset:.16},{translate:`0 ${y}px`,scale:".95 1.07",offset:.42},{translate:"0 1px",scale:"1.07 .92",offset:.66},{translate:`0 ${y/3}px`,scale:"1 1",offset:.82},{translate:"0 0",scale:"1 1"}],{duration:560,easing:"ease-out"})};
 $("add").onclick=()=>{
-  const i=at;play("press");if(calm.matches){put(i,1);play("ching",.12);return}
+  const i=at;play("press");if(calm.matches){put(i,1);hop();play("ching",.12);return}
   const a=$("add").getBoundingClientRect(),b=$("cart").getBoundingClientRect(),el=document.createElement("div");
   el.className="flying";el.innerHTML='<svg viewBox="0 0 40 46" width="34" height="40"><path fill="currentColor" stroke="var(--plate)" stroke-width="1.5" d="M15 2H25V8H37V10H35V40H37V43H3V40H5V10H3V8H15Z"/></svg>';
   el.style.left=a.left+a.width/2-17+"px";el.style.top=a.top+a.height/2-20+"px";$("meter").append(el);
   const dx=b.left+20-(a.left+a.width/2),dy=b.top+24-(a.top+a.height/2);
-  el.animate([{transform:"scale(.5)",opacity:0},{transform:"translateY(-34px) scale(1.25)",opacity:1,offset:.3},{transform:`translate(${dx}px,${dy}px) scale(.85)`,opacity:1}],{duration:620,easing:"cubic-bezier(.4,0,.3,1)"}).onfinish=()=>{el.remove();put(i,1);play("ching")};
+  el.animate([{transform:"scale(.5)",opacity:0},{transform:"translateY(-34px) scale(1.25)",opacity:1,offset:.3},{transform:`translate(${dx}px,${dy}px) scale(.85)`,opacity:1}],{duration:620,easing:"cubic-bezier(.4,0,.3,1)"}).onfinish=()=>{el.remove();put(i,1);hop();play("ching")};
 };
 $("items").onclick=e=>{const b=e.target.closest("button");if(b)put(+b.dataset.i,+b.dataset.d)};
 $("cart").onclick=()=>{sheet.showModal();film()};addEventListener("resize",film);
